@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Presente de Natal do Tiago 🎁</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #8b0000 0%, #c0392b 45%, #1e5631 100%);
+      color: #fff;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+    }
+
+    /* Neve */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1rem;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105dvh) rotate(360deg);
+      }
+    }
+
+    /* Confetes */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Card Principal */
+    .card {
+      position: relative;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 24px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .emoji {
+      font-size: 3.2rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .subtitle {
+      font-size: 0.98rem;
+      opacity: 0.92;
+      margin-bottom: 26px;
+      line-height: 1.45;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      min-height: 54px;
+      position: relative;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    #btn-sim {
+      background: linear-gradient(135deg, #27ae60, #2ecc71);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(46, 204, 113, 0.45);
+      min-width: 120px;
+    }
+
+    #btn-sim:active {
+      transform: scale(0.95);
+    }
+
+    #btn-nao {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(231, 76, 60, 0.45);
+      min-width: 120px;
+      z-index: 20;
+      transition: left 0.12s ease-out, top 0.12s ease-out;
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      min-height: 20px;
+      color: #ffeaa7;
+      font-weight: 600;
+    }
+
+    /* Tela de Sucesso */
+    .hidden {
+      display: none !important;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%; /* Proporção 16:9 */
+      margin: 14px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      background: #000;
+    }
+
+    .video-wrapper iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .success-message {
+      font-size: 1.08rem;
+      line-height: 1.5;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 16px;
+      border-radius: 16px;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snow"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Tela da Pergunta -->
+  <div class="card" id="question-card">
+    <div class="emoji">🎄🎁</div>
+    <h1>Você quer receber seu presente de Natal?</h1>
+    <p class="subtitle">O Tiago já separou tudo, só falta você confirmar!</p>
+
+    <div class="buttons">
+      <button id="btn-sim">Sim!</button>
+      <button id="btn-nao">Não</button>
+    </div>
+
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <!-- Tela de Sucesso -->
+  <div class="card hidden" id="success-card">
+    <div class="emoji">🎅🎉</div>
+    <h1>Ebaaa! Combinado então!</h1>
+
+    <div class="video-wrapper" id="video-container"></div>
+
+    <p class="success-message">
+      Se você quer seu presente me confirma um dia e horário e local pra te entregar abençoada
+    </p>
+  </div>
+
+  <script>
+    // Cria flocos de neve
+    const snowContainer = document.getElementById("snow");
+    const flakesCount = 30;
+    for (let i = 0; i < flakesCount; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.textContent = "❄";
+      flake.style.left = Math.random() * 100 + "vw";
+      flake.style.fontSize = Math.random() * 12 + 10 + "px";
+      flake.style.opacity = Math.random() * 0.7 + 0.3;
+      flake.style.animationDuration = Math.random() * 5 + 5 + "s";
+      flake.style.animationDelay = Math.random() * 5 + "s";
+      snowContainer.appendChild(flake);
+    }
+
+    const btnSim = document.getElementById("btn-sim");
+    const btnNao = document.getElementById("btn-nao");
+    const hint = document.getElementById("hint");
+    const questionCard = document.getElementById("question-card");
+    const successCard = document.getElementById("success-card");
+    const videoContainer = document.getElementById("video-container");
+
+    const phrases = [
+      "Opa, o botão escorregou! 😂",
+      "Tem certeza? O Tiago tá olhando! 👀",
+      "Tenta de novo, quase conseguiu!",
+      "Esse botão tá fugindo do Natal! 🏃‍♂️",
+      "Só aceito 'Sim' hoje! 🎁"
+    ];
+    let escapeCount = 0;
+
+    function moveButton(e) {
+      if (e) e.preventDefault();
+
+      const btnRect = btnNao.getBoundingClientRect();
+      const simRect = btnSim.getBoundingClientRect();
+      const padding = 16;
+
+      const maxX = window.innerWidth - btnRect.width - padding;
+      const maxY = window.innerHeight - btnRect.height - padding;
+
+      let newX, newY, attempts = 0;
+      do {
+        newX = Math.max(padding, Math.random() * maxX);
+        newY = Math.max(padding, Math.random() * maxY);
+        attempts++;
+      } while (
+        attempts < 20 &&
+        newX < simRect.right + 16 &&
+        newX + btnRect.width > simRect.left - 16 &&
+        newY < simRect.bottom + 16 &&
+        newY + btnRect.height > simRect.top - 16
+      );
+
+      btnNao.style.position = "fixed";
+      btnNao.style.left = `${newX}px`;
+      btnNao.style.top = `${newY}px`;
+
+      hint.textContent = phrases[escapeCount % phrases.length];
+      escapeCount++;
+    }
+
+    btnNao.addEventListener("pointerdown", moveButton);
+    btnNao.addEventListener("touchstart", moveButton, { passive: false });
+    btnNao.addEventListener("mouseenter", moveButton);
+    btnNao.addEventListener("click", moveButton);
+
+    // Confetes
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confetti = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#e74c3c", "#2ecc71", "#f1c40f", "#ffffff", "#e67e22"];
+      confetti = [];
+      for (let i = 0; i < 120; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speed: Math.random() * 3 + 2.5,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 8,
+          drift: (Math.random() - 0.5) * 2
+        });
+      }
+
+      if (animId) cancelAnimationFrame(animId);
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confetti.forEach((p) => {
+          p.y += p.speed;
+          p.x += p.drift;
+          p.angle += p.spin;
+          if (p.y > canvas.height + 20) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        animId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    btnSim.addEventListener("click", () => {
+      btnNao.classList.add("hidden");
+      questionCard.classList.add("hidden");
+      successCard.classList.remove("hidden");
+
+      // Carrega o vídeo de 10 horas somente após o clique no "Sim"
+      videoContainer.innerHTML = `
+        <iframe
+          src="https://www.youtube.com/embed/KC6cPq-NmuU?autoplay=1&rel=0&playsinline=1"
+          title="Maxwell The cat 10 hours"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      `;
+
+      launchConfetti();
+    });
+  </script>
+</body>
+</html>
