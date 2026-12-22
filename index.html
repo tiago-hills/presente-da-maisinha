@@ -115,7 +115,7 @@
       font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.18s ease-out, box-shadow 0.15s ease;
       touch-action: manipulation;
     }
 
@@ -124,6 +124,8 @@
       color: #fff;
       box-shadow: 0 6px 18px rgba(46, 204, 113, 0.45);
       min-width: 120px;
+      transform-origin: center;
+      z-index: 30;
     }
 
     #btn-sim:active {
@@ -140,7 +142,7 @@
     }
 
     .hint {
-      margin-top: 18px;
+      margin-top: 28px;
       font-size: 0.85rem;
       min-height: 20px;
       color: #ffeaa7;
@@ -260,6 +262,13 @@
     ];
     let escapeCount = 0;
     let lastMoveTime = 0;
+    let simScale = 1;
+
+    function growSimButton() {
+      simScale = Math.min(2.2, 1 + escapeCount * 0.14);
+      btnSim.style.transform = `scale(${simScale.toFixed(2)})`;
+      void btnSim.offsetWidth;
+    }
 
     function moveButton(e) {
       if (e) e.preventDefault();
@@ -268,10 +277,12 @@
       if (now - lastMoveTime < 120) return;
       lastMoveTime = now;
 
-      // Move o botão para o <body> para escapar do contexto do backdrop-filter
       if (btnNao.parentElement !== document.body) {
         document.body.appendChild(btnNao);
       }
+
+      escapeCount++;
+      growSimButton();
 
       const btnRect = btnNao.getBoundingClientRect();
       const simRect = btnSim.getBoundingClientRect();
@@ -288,11 +299,11 @@
         newY = padding + Math.random() * Math.max(0, maxY - padding);
         attempts++;
       } while (
-        attempts < 20 &&
-        newX < simRect.right + 16 &&
-        newX + btnRect.width > simRect.left - 16 &&
-        newY < simRect.bottom + 16 &&
-        newY + btnRect.height > simRect.top - 16
+        attempts < 25 &&
+        newX < simRect.right + 18 &&
+        newX + btnRect.width > simRect.left - 18 &&
+        newY < simRect.bottom + 18 &&
+        newY + btnRect.height > simRect.top - 18
       );
 
       btnNao.style.position = "fixed";
@@ -301,8 +312,7 @@
       btnNao.style.margin = "0";
       btnNao.style.zIndex = "999";
 
-      hint.textContent = phrases[escapeCount % phrases.length];
-      escapeCount++;
+      hint.textContent = phrases[(escapeCount - 1) % phrases.length];
     }
 
     btnNao.addEventListener("touchstart", moveButton, { passive: false });
