@@ -115,7 +115,7 @@
       font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.18s ease-out, box-shadow 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
       touch-action: manipulation;
     }
 
@@ -124,7 +124,6 @@
       color: #fff;
       box-shadow: 0 6px 18px rgba(46, 204, 113, 0.45);
       min-width: 120px;
-      transform-origin: center;
       z-index: 30;
     }
 
@@ -142,7 +141,7 @@
     }
 
     .hint {
-      margin-top: 28px;
+      margin-top: 18px;
       font-size: 0.85rem;
       min-height: 20px;
       color: #ffeaa7;
@@ -200,7 +199,7 @@
   <div class="card" id="question-card">
     <div class="emoji">🎄🎁</div>
     <h1>Você quer receber seu presente de Natal?</h1>
-    <p class="subtitle">O Tiago já separou tudo, só falta você confirmar!</p>
+    <p class="subtitle">O Tiago já preparou tudo, só falta você confirmar!</p>
 
     <div class="buttons">
       <button id="btn-sim">Sim!</button>
@@ -226,7 +225,7 @@
     </a>
 
     <p class="success-message">
-      Se você quer seu presente me confirma um dia e horário e local pra te entregar abençoada
+      Se você quer seu presente me confirma um dia e horário e local pra te entregar 🫰
     </p>
   </div>
 
@@ -262,13 +261,6 @@
     ];
     let escapeCount = 0;
     let lastMoveTime = 0;
-    let simScale = 1;
-
-    function growSimButton() {
-      simScale = Math.min(2.2, 1 + escapeCount * 0.14);
-      btnSim.style.transform = `scale(${simScale.toFixed(2)})`;
-      void btnSim.offsetWidth;
-    }
 
     function moveButton(e) {
       if (e) e.preventDefault();
@@ -280,9 +272,6 @@
       if (btnNao.parentElement !== document.body) {
         document.body.appendChild(btnNao);
       }
-
-      escapeCount++;
-      growSimButton();
 
       const btnRect = btnNao.getBoundingClientRect();
       const simRect = btnSim.getBoundingClientRect();
@@ -312,7 +301,8 @@
       btnNao.style.margin = "0";
       btnNao.style.zIndex = "999";
 
-      hint.textContent = phrases[(escapeCount - 1) % phrases.length];
+      hint.textContent = phrases[escapeCount % phrases.length];
+      escapeCount++;
     }
 
     btnNao.addEventListener("touchstart", moveButton, { passive: false });
