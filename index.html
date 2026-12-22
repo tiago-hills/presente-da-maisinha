@@ -135,7 +135,7 @@
       color: #fff;
       box-shadow: 0 6px 18px rgba(231, 76, 60, 0.45);
       min-width: 120px;
-      z-index: 20;
+      z-index: 999;
       transition: left 0.12s ease-out, top 0.12s ease-out;
     }
 
@@ -155,7 +155,7 @@
     .video-wrapper {
       position: relative;
       width: 100%;
-      padding-bottom: 56.25%; /* Proporção 16:9 */
+      padding-bottom: 56.25%;
       margin: 14px 0;
       border-radius: 16px;
       overflow: hidden;
@@ -171,13 +171,21 @@
       border: 0;
     }
 
+    .fallback-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: #ffeaa7;
+      font-size: 0.88rem;
+      text-decoration: underline;
+    }
+
     .success-message {
       font-size: 1.08rem;
       line-height: 1.5;
       background: rgba(0, 0, 0, 0.24);
       padding: 16px;
       border-radius: 16px;
-      margin-top: 10px;
+      margin-top: 6px;
       font-weight: 500;
     }
   </style>
@@ -206,6 +214,14 @@
     <h1>Ebaaa! Combinado então!</h1>
 
     <div class="video-wrapper" id="video-container"></div>
+    <a
+      class="fallback-link"
+      href="https://www.youtube.com/watch?v=KC6cPq-NmuU"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Abrir o vídeo do gatinho no YouTube
+    </a>
 
     <p class="success-message">
       Se você quer seu presente me confirma um dia e horário e local pra te entregar abençoada
@@ -243,21 +259,33 @@
       "Só aceito 'Sim' hoje! 🎁"
     ];
     let escapeCount = 0;
+    let lastMoveTime = 0;
 
     function moveButton(e) {
       if (e) e.preventDefault();
 
+      const now = Date.now();
+      if (now - lastMoveTime < 120) return;
+      lastMoveTime = now;
+
+      // Move o botão para o <body> para escapar do contexto do backdrop-filter
+      if (btnNao.parentElement !== document.body) {
+        document.body.appendChild(btnNao);
+      }
+
       const btnRect = btnNao.getBoundingClientRect();
       const simRect = btnSim.getBoundingClientRect();
-      const padding = 16;
+      const padding = 20;
 
-      const maxX = window.innerWidth - btnRect.width - padding;
-      const maxY = window.innerHeight - btnRect.height - padding;
+      const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+      const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
 
-      let newX, newY, attempts = 0;
+      let newX;
+      let newY;
+      let attempts = 0;
       do {
-        newX = Math.max(padding, Math.random() * maxX);
-        newY = Math.max(padding, Math.random() * maxY);
+        newX = padding + Math.random() * Math.max(0, maxX - padding);
+        newY = padding + Math.random() * Math.max(0, maxY - padding);
         attempts++;
       } while (
         attempts < 20 &&
@@ -270,12 +298,13 @@
       btnNao.style.position = "fixed";
       btnNao.style.left = `${newX}px`;
       btnNao.style.top = `${newY}px`;
+      btnNao.style.margin = "0";
+      btnNao.style.zIndex = "999";
 
       hint.textContent = phrases[escapeCount % phrases.length];
       escapeCount++;
     }
 
-    btnNao.addEventListener("pointerdown", moveButton);
     btnNao.addEventListener("touchstart", moveButton, { passive: false });
     btnNao.addEventListener("mouseenter", moveButton);
     btnNao.addEventListener("click", moveButton);
@@ -338,12 +367,12 @@
       questionCard.classList.add("hidden");
       successCard.classList.remove("hidden");
 
-      // Carrega o vídeo de 10 horas somente após o clique no "Sim"
       videoContainer.innerHTML = `
         <iframe
-          src="https://www.youtube.com/embed/KC6cPq-NmuU?autoplay=1&rel=0&playsinline=1"
+          src="https://www.youtube-nocookie.com/embed/KC6cPq-NmuU?autoplay=1&rel=0&playsinline=1"
           title="Maxwell The cat 10 hours"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen>
         </iframe>
       `;
